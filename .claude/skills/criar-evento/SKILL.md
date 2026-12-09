@@ -41,7 +41,7 @@ Mostre em lista: título, data/hora, local, perguntas com opções e valores, pr
 ```
 - Tipos de campo: `single` (escolhe 1), `multi` (marca vários; preços somam), `text`, `textarea`, `number`.
 - `id` de campo/opção: minúsculas, números e `_`. **Ao editar, nunca mude o `id` de uma opção que já tem resposta** (o script recusa); pode mudar o texto.
-- `subtitle` (linha abaixo do título) e `price_label` (texto do valor no cartão; se vazio, é calculado das opções) são opcionais. O cartão do topo é quadrado: foto da capa limpa em cima, degradê até o preto e, embaixo, título, subtítulo, data, local e valor. A descrição aparece logo abaixo do cartão. Por isso a capa deve ter o assunto na metade de cima da imagem.
+- `subtitle` (linha abaixo do título) e `price_label` (texto do valor no cartão; se vazio, é calculado das opções) são opcionais. O cartão do topo é quadrado: foto da capa limpa em cima, degradê até o preto e, embaixo, título, subtítulo, data, local e valor. A descrição aparece logo abaixo do cartão. No computador o cartão fica horizontal: foto à direita e degradê vindo da esquerda. Por isso a capa deve ter o assunto na metade de cima e mais para a direita.
 - **Escrita profissional:** títulos, subtítulos, locais e opções começam com maiúscula e frases terminam com pontuação; o script já corrige a maiúscula inicial, mas escreva certo.
 - `cover` é opcional: imagem em `events/covers/` (png/jpg/webp, horizontal, ideal 1600×900; o cartão escurece a parte de baixo para o texto aparecer). Se a pessoa mandar imagem, salve lá. Se pedir para gerar, gere uma capa no estilo Hunimark (fundo escuro, azul `#4586f7`, título do evento) e salve lá.
 - `closes_at` é opcional (depois disso o formulário fecha sozinho).
