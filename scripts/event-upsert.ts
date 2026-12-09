@@ -23,14 +23,14 @@ async function main() {
     auth: { persistSession: false },
   });
 
-  const { data: prev, error: prevErr } = await db.from("events").select("id, fields, cover_url").eq("slug", spec.slug).maybeSingle();
+  const { data: prev, error: prevErr } = await db.from("hm_events").select("id, fields, cover_url").eq("slug", spec.slug).maybeSingle();
   if (prevErr) throw prevErr;
 
   // não deixa remover opção que já foi escolhida por alguém
   if (prev) {
     const removed = removedOptionIds(prev.fields as Field[], spec.fields);
     if (removed.length) {
-      const { data: resp, error } = await db.from("responses").select("answers").eq("event_id", prev.id);
+      const { data: resp, error } = await db.from("hm_responses").select("answers").eq("event_id", prev.id);
       if (error) throw error;
       const used = removed.filter((k) => {
         const [fid, oid] = k.split(":");
@@ -53,10 +53,10 @@ async function main() {
     const ext = path.extname(coverPath).toLowerCase();
     if (!MIME[ext]) throw new Error(`Formato de capa não suportado: ${ext} (use png, jpg ou webp)`);
     const key = `${spec.slug}${ext}`;
-    const { error } = await db.storage.from("covers").upload(key, readFileSync(coverPath), { upsert: true, contentType: MIME[ext] });
+    const { error } = await db.storage.from("hm-covers").upload(key, readFileSync(coverPath), { upsert: true, contentType: MIME[ext] });
     if (error) throw error;
     // ?v= força o WhatsApp/navegador a pegar a capa nova
-    cover_url = `${db.storage.from("covers").getPublicUrl(key).data.publicUrl}?v=${Date.now()}`;
+    cover_url = `${db.storage.from("hm-covers").getPublicUrl(key).data.publicUrl}?v=${Date.now()}`;
   }
 
   const row = {
@@ -70,7 +70,7 @@ async function main() {
     fields: spec.fields,
     cover_url,
   };
-  const { error } = await db.from("events").upsert(row, { onConflict: "slug" });
+  const { error } = await db.from("hm_events").upsert(row, { onConflict: "slug" });
   if (error) throw error;
 
   console.log(`${prev ? "Evento atualizado" : "Evento criado"}: ${spec.title} (${spec.status})`);

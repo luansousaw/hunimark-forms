@@ -20,7 +20,7 @@ async function main() {
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false },
   });
-  const { data: existing, error } = await db.from("members").select("id, phone, name, groups, status");
+  const { data: existing, error } = await db.from("hm_members").select("id, phone, name, groups, status");
   if (error) throw error;
 
   const plan = planSync(existing as ExistingMember[], incoming);
@@ -43,12 +43,12 @@ async function main() {
   const now = new Date().toISOString();
   if (plan.upserts.length) {
     const { error: e } = await db
-      .from("members")
+      .from("hm_members")
       .upsert(plan.upserts.map((u) => ({ ...u, last_synced_at: now })), { onConflict: "phone" });
     if (e) throw e;
   }
   if (plan.deactivate.length) {
-    const { error: e } = await db.from("members").update({ status: "inactive" }).in("id", plan.deactivate);
+    const { error: e } = await db.from("hm_members").update({ status: "inactive" }).in("id", plan.deactivate);
     if (e) throw e;
   }
   console.log("\nSincronização gravada.");
