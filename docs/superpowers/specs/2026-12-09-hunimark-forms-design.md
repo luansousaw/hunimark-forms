@@ -96,7 +96,7 @@ responses
   unique (event_id, member_id)
 ```
 
-RLS ligado em tudo, **sem acesso anônimo direto**: o site público fala só com rotas do servidor Next (service role). Admin usa Supabase Auth.
+RLS ligado em tudo e **nenhuma policy**: só a service role, usada no servidor Next, acessa dados. Admin faz login pelo Supabase Auth; o servidor confere o email em `ADMIN_EMAILS` antes de ler com a service role.
 
 ### 5.3 Campos do formulário (`events.fields`)
 
@@ -131,6 +131,14 @@ Tipos MVP: `text`, `textarea`, `single`, `multi`, `number`. Nome não é campo: 
 - **Sincronizar membros:** Claude abre WhatsApp Web no Chrome, lê os participantes de cada grupo da comunidade, salva `sync/members-<data>.json` (`[{name, phone, group}]`) e roda `npm run members:sync <arquivo>`: upsert por telefone, junta grupos, quem não apareceu em nenhum grupo vira `inactive` (nunca apaga). Imprime resumo: novos, saíram, mudaram de grupo.
 - Os dois comandos ficam documentados num `CLAUDE.md` do projeto para qualquer sessão futura saber operar.
 
+### 5.7 Distribuição (entrega ao Álvaro)
+- Luan constrói e testa com contas próprias de teste; publica repositório no GitHub.
+- Operador final: **Álvaro** (líder do Hunimark, não técnico), no Claude Code dele.
+- Infra no nome do Álvaro/Hunimark (Supabase + Vercel grátis) — dados dos membros ficam com o dono (LGPD). Configuração inicial feita uma vez, guiada pela skill `/configurar`.
+- Repo traz skills em `.claude/skills/`: `/configurar`, `/criar-evento`, `/sincronizar-membros`, `/quem-falta`. Nada no código aponta para contas do Luan.
+- Sync de membros roda no WhatsApp Web do Álvaro (Claude in Chrome dele).
+- README em português para leigo.
+
 ## 6. Fases
 1. **MVP** — tudo de 5.1–5.6.
 2. **Analytics globais** — presença por evento, por grupo/dia, ranking de membros, receita estimada, tendência.
@@ -146,7 +154,7 @@ Tipos MVP: `text`, `textarea`, `single`, `multi`, `number`. Nome não é campo: 
 - Convidado ("não estou na lista") permitido, separado do controle de presença.
 - Opção "não vou" conta como resposta.
 - Busca mostra só nomes de membros ativos; nunca telefones.
-- Admin único (Luan) via login por email do Supabase.
+- Admins definidos em `ADMIN_EMAILS` (lista separada por vírgula), login por link mágico do Supabase.
 
 ## 9. Deixado para quem construir
 - Layout exato das telas (seguir painel-base no admin; formulário público com a identidade visual do Hunimark: azul/preto da capa).

@@ -14,12 +14,13 @@
 
 - Telefone é a chave do membro, sempre em E.164 (`+55DDDNÚMERO`).
 - Site público nunca devolve telefone de membro; busca devolve só `{id, name, groups}` de membros `active`, com consulta de pelo menos 2 caracteres.
-- RLS ligado em todas as tabelas, sem policies para `anon`. Só service role (servidor) e admin autenticado leem/escrevem.
+- RLS ligado em todas as tabelas, sem policies para `anon`. Nenhuma policy: só service role (servidor) acessa. Admin é checado no servidor por `ADMIN_EMAILS`.
 - `total_cents` é sempre calculado no servidor a partir de `events.fields`; valor vindo do cliente é ignorado.
 - Sync nunca apaga membro: quem some dos grupos vira `inactive`.
 - Cookie de identificação: httpOnly, `secure`, `sameSite=lax`, assinado com HMAC (`MEMBER_COOKIE_SECRET`), validade 365 dias.
 - Rate limit de identificação: 5 tentativas erradas por membro ou por IP em 15 min.
 - Textos da interface em português do Brasil. Mobile-first.
+- Operador final é o Álvaro (não técnico) no Claude Code dele: nada fixo em contas/emails/URLs do Luan; toda operação diária tem skill em `.claude/skills/`.
 - Segredos só em `.env.local` / variáveis da Vercel; `.env*` no `.gitignore`.
 
 ## Review Focus
@@ -50,13 +51,13 @@ Sem código de produto. Decide se o sync via WhatsApp Web funciona.
 - Produces: `supabaseAdmin(): SupabaseClient` (service role, só servidor, `import 'server-only'`); tabelas `members`, `events`, `responses`, `identify_attempts`.
 
 - [ ] **Step 1:** Scaffold Next.js, instalar `@supabase/supabase-js @supabase/ssr zod server-only` e dev `vitest tsx`. Script `"test": "vitest run"`.
-- [ ] **Step 2:** Criar projeto Supabase novo `hunimark-forms` (região São Paulo) via MCP Supabase; preencher `.env.local` com `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MEMBER_COOKIE_SECRET` (32 bytes aleatórios), `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`. `.env.example` com as mesmas chaves vazias.
+- [ ] **Step 2:** Criar projeto Supabase novo `hunimark-forms` (região São Paulo) via MCP Supabase; preencher `.env.local` com `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MEMBER_COOKIE_SECRET` (32 bytes aleatórios), `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAILS` (lista separada por vírgula). `.env.example` com as mesmas chaves vazias.
 - [ ] **Step 3:** Escrever `0001_init.sql` exatamente com as tabelas do spec §5.2, mais:
   - `members.status` check `in ('active','inactive')`, `events.status` check `in ('draft','open','closed')`.
   - `personal_token` default `encode(gen_random_bytes(12),'hex')`.
   - `responses`: unique `(event_id, member_id)`; índice em `event_id`.
   - `identify_attempts(id bigserial, key text, at timestamptz default now())`, índice `(key, at)`.
-  - `alter table ... enable row level security` em todas; policy `select` em todas só para `authenticated` com `auth.jwt()->>'email' = <ADMIN_EMAIL>`.
+  - `alter table ... enable row level security` em todas, sem policies.
   - Bucket Storage `covers` público para leitura.
 - [ ] **Step 4:** Aplicar a migration (MCP `apply_migration`); rodar `get_advisors` (security) e esperar zero alertas de RLS.
 - [ ] **Step 5:** `npm run build` passa. Commit `feat: projeto base e schema`.
@@ -191,16 +192,24 @@ expect(verifyMemberCookie(signMemberId('abc').replace(/.$/, 'x'))).toBeNull()
 
 - [ ] **Step 1: Testes que falham** — 5 ativos, 2 confirmaram (kart, ambos), 1 "não vou", 1 convidado (kart): `confirmed 2`, `declined 1`, `pending.length 2`, `guests 1`, `byOption {kart:2, ambos:1, nao:1}` (convidados contam em byOption e expected_cents), `expected_cents 49000`, `responseRate 0.6`. Membro inativo que respondeu conta em confirmed mas não no denominador. CSV com `;` dentro de valor sai entre aspas.
 - [ ] **Step 2:** `npm test` → FAIL; implementar; `npm test` → PASS.
-- [ ] **Step 3:** Auth: login por link mágico do Supabase em `/admin/login`; middleware bloqueia `/admin/*` se o email da sessão ≠ `ADMIN_EMAIL`.
+- [ ] **Step 3:** Auth: login por link mágico do Supabase em `/admin/login`; `isAdmin(email: string | undefined): boolean` em `src/lib/admin.ts` (testado: case-insensitive, espaços na lista); middleware bloqueia `/admin/*` se `!isAdmin(sessão.email)`.
 - [ ] **Step 4:** Telas seguindo o painel-base (invocar skill `adaptar-template` para kit visual): lista de eventos; evento (cards, totais por opção, tabela de respostas com toggle pago, aba Faltam com filtro por grupo + "copiar nomes" + "copiar links pessoais", exportar CSV, abrir/fechar); membros (lista, grupos, status, nome editável, copiar link pessoal).
 - [ ] **Step 5:** Verificar no navegador cada tela com dados de teste. Commit `feat: painel admin`.
 
-### Task 8: Operação pelo Claude + deploy
+### Task 8: Skills de operação, configuração e deploy
 
 **Files:**
-- Create: `CLAUDE.md`, `README.md`
+- Create: `CLAUDE.md`, `README.md`, `.claude/skills/configurar/SKILL.md`, `.claude/skills/criar-evento/SKILL.md`, `.claude/skills/sincronizar-membros/SKILL.md`, `.claude/skills/quem-falta/SKILL.md`, `scripts/pending.ts`
 
-- [ ] **Step 1:** `CLAUDE.md`: como criar evento (escrever `events/<slug>.json` no formato do `EventSpecSchema`, capa em `events/covers/`, rodar `event:upsert`, devolver o link), como sincronizar membros (passos do spike da Task 0 → `sync/members-<data>.json` → `members:sync --dry-run` → mostrar report ao Luan → rodar de verdade), regras (nunca commitar `sync/`, nunca expor telefone).
-- [ ] **Step 2:** Deploy na Vercel (projeto `hunimark-forms`), variáveis de ambiente, `NEXT_PUBLIC_SITE_URL` = URL da Vercel; Supabase Auth redirect URL = `<site>/admin`.
-- [ ] **Step 3:** Ponta a ponta em produção: sync real → evento kart real → responder pelo celular com link geral e com link pessoal → painel mostra confirmado e faltantes.
-- [ ] **Step 4:** Commit `docs: operação e deploy`.
+**Interfaces:**
+- Consumes: `members:sync`, `event:upsert`, `eventStats`.
+- Produces: `npm run pending <slug>` → imprime confirmados/faltam por grupo e links pessoais dos que faltam (base da fase 3 do WhatsApp).
+
+- [ ] **Step 1:** `CLAUDE.md` curto: o que é o projeto, regras (nunca commitar `sync/` nem `.env*`, nunca mostrar telefone fora do painel), lista das skills.
+- [ ] **Step 2:** `/criar-evento`: pergunta o que faltar (data, local, horário, perguntas, valores, prazo), mostra resumo para o operador aprovar, escreve `events/<slug>.json` + capa em `events/covers/` (imagem enviada ou gerada), roda `event:upsert`, devolve o link geral e um texto pronto para o grupo.
+- [ ] **Step 3:** `/sincronizar-membros`: passos do spike (Task 0) no Claude in Chrome → `sync/members-<data>.json` → `members:sync --dry-run` → mostra report → confirma → roda.
+- [ ] **Step 4:** `/quem-falta`: roda `npm run pending <slug>` e apresenta a lista.
+- [ ] **Step 5:** `/configurar` (primeira vez, guiada, em português simples): checa Node/npm → `npm install` → guia criação do projeto Supabase (pelo MCP Supabase se conectado, senão passo a passo no site) → aplica migrations → gera `MEMBER_COOKIE_SECRET` → escreve `.env.local` → guia deploy na Vercel (importar repo do GitHub, colar variáveis) → configura redirect do Auth → primeiro `/sincronizar-membros`. Idempotente: pula o que já existe.
+- [ ] **Step 6:** `README.md` para leigo: o que é, instalar Claude Code, clonar, rodar `/configurar`, exemplos de pedidos.
+- [ ] **Step 7:** Deploy de teste na Vercel (conta de teste do Luan) seguindo o próprio `/configurar`; ponta a ponta: sync real → evento kart → responder pelo celular (link geral e pessoal) → painel mostra confirmado e faltantes; `npm run pending` bate com o painel.
+- [ ] **Step 8:** Commit `feat: skills de operação, configuração e deploy`.
