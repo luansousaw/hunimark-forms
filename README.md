@@ -25,15 +25,21 @@ Quem não está na lista usa "Não estou na lista" e responde como convidado.
 
 ## Instalação (uma vez só, uns 30 minutos)
 
-Você vai precisar de contas gratuitas no **GitHub** (já tem, pois recebeu este repositório), no **Supabase** (banco de dados) e na **Vercel** (colocar o site no ar).
+Você vai precisar de contas gratuitas no **GitHub** (guarda o código e alimenta a Vercel), no **Supabase** (banco de dados) e na **Vercel** (colocar o site no ar). O `/configurar` avisa na hora certa; se ainda não tiver alguma, crie quando ele pedir.
 
 ### 1. Programas no seu computador
 1. Instale o **Node.js** (versão LTS): <https://nodejs.org>
 2. Instale o **Claude Code**: <https://claude.com/claude-code>
 3. Instale o **Git**: <https://git-scm.com/downloads>
 
-### 2. Baixar este projeto
-Abra o terminal (no Windows: PowerShell) e rode, trocando `DONO` pelo usuário do GitHub de quem enviou o repositório:
+### 2. Ter o projeto no seu computador
+**Se recebeu um arquivo zip:** descompacte (clique direito → Extrair tudo) numa pasta fácil de achar, por exemplo `Documentos\hunimark-forms`. Abra o terminal **dentro** dessa pasta (no Windows: abra a pasta, clique na barra de endereço, digite `powershell` e Enter) e rode:
+
+```
+claude
+```
+
+**Se recebeu acesso ao repositório no GitHub:** no terminal, troque `DONO` pelo usuário de quem enviou:
 
 ```
 git clone https://github.com/DONO/hunimark-forms.git
@@ -55,7 +61,7 @@ Ele vai pedir que **você mesmo** cole as chaves secretas no arquivo (elas nunca
 > 1. `npm install`
 > 2. Cria um projeto no Supabase e aplica os arquivos de `supabase/migrations/` na ordem (`0001`, `0002`…).
 > 3. Cria o `.env.local` a partir do `.env.example`.
-> 4. Importa o repositório na Vercel, cadastra as mesmas variáveis e publica.
+> 4. Cria **o seu repositório privado no GitHub** com estes arquivos (necessário para a Vercel publicar), importa na Vercel, cadastra as mesmas variáveis e publica.
 > 5. Atualiza `NEXT_PUBLIC_SITE_URL` com o endereço final e republica.
 
 ### 4. Testar com dados de exemplo (opcional, recomendado)

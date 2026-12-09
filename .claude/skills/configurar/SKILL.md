@@ -28,7 +28,12 @@ Copie `.env.example` para `.env.local` e preencha:
 Teste: `npm run dev` → abrir `http://localhost:3000/admin`.
 
 ## 4. Publicar (Vercel)
-1. O código precisa estar num repositório do GitHub do operador (fork ou cópia deste).
+1. A Vercel publica a partir de um repositório do GitHub **do operador**. Verifique com `git remote -v`:
+   - Se `origin` já aponta para um repositório que o operador controla, siga.
+   - Se não há `.git` (veio de zip) ou `origin` aponta para o repositório de outra pessoa, crie o dele:
+     - Peça que crie/entre na conta em github.com. Com o GitHub CLI (`gh --version`; se faltar, oriente instalar de cli.github.com e rodar `gh auth login`), rode **com o OK do operador**: `git init -b main` (se não houver `.git`), `git add -A`, `git commit -m "Primeira versão"` e `gh repo create hunimark-forms --private --source . --remote origin --push`.
+     - Sem o GitHub CLI: peça que crie em github.com/new um repositório **privado** vazio chamado `hunimark-forms` e cole a URL; então `git remote add origin <URL>` (ou `set-url`), `git init`/`add`/`commit` se necessário e `git push -u origin main`.
+   - **Nunca** envie `.env.local` ou a pasta `sync/` (o `.gitignore` já cobre; confira com `git status` antes do primeiro push).
 2. vercel.com → Add New Project → importar o repositório → framework Next.js.
 3. Em Environment Variables, cadastrar as mesmas variáveis do `.env.local`, com `NEXT_PUBLIC_SITE_URL` = endereço final do site (ex.: `https://eventos.hunimark.com.br` ou o `.vercel.app`).
 4. Deploy. Depois de mudar `NEXT_PUBLIC_SITE_URL`, fazer **Redeploy**.
