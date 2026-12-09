@@ -76,3 +76,20 @@ export function respondStore(): RespondStore {
     },
   };
 }
+
+export async function getActiveMember(id: string) {
+  const { data, error } = await supabaseAdmin().from("members").select("id, name, groups").eq("id", id).eq("status", "active").maybeSingle();
+  if (error && error.code !== "22P02") throw error;
+  return data as { id: string; name: string; groups: string[] } | null;
+}
+
+export async function getMemberResponse(eventId: string, memberId: string) {
+  const { data, error } = await supabaseAdmin()
+    .from("responses")
+    .select("answers, total_cents")
+    .eq("event_id", eventId)
+    .eq("member_id", memberId)
+    .maybeSingle();
+  if (error) throw error;
+  return data as { answers: Record<string, unknown>; total_cents: number } | null;
+}

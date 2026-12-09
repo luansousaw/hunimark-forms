@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { submitResponse } from "@/lib/respond";
-import { respondStore } from "@/lib/stores";
+import { getActiveMember, respondStore } from "@/lib/stores";
 import { currentMemberId } from "@/lib/member-session";
 
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const body = await req.json().catch(() => ({}));
-  const memberId = await currentMemberId();
+  const cookieId = await currentMemberId();
+  // cookie de membro que virou inativo não vale
+  const memberId = cookieId && (await getActiveMember(cookieId)) ? cookieId : null;
   const r = await submitResponse(respondStore(), {
     slug,
     memberId,
