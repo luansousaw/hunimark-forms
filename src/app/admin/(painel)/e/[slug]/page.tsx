@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getEventDetail, personalTokens } from "@/lib/admin-data";
+import { getEventDetail, memberContacts } from "@/lib/admin-data";
+import { reminderMessage, whatsappLink } from "@/lib/whatsapp";
 import { brl } from "@/lib/format";
 import { CopyButton } from "@/components/copy-button";
+import { WhatsAppIcon } from "@/components/icons";
 import { Avatar, fmtDate, GroupPills, pct, PillTabs, ProgressBar, StatCard, StatusBadge } from "@/components/admin-ui";
 import { setEventStatus, setPaid } from "../../../actions";
 
@@ -30,7 +32,7 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
 
   const groups = [...new Set(members.flatMap((m) => m.groups))].sort();
   const pending = grupo ? stats.pending.filter((m) => m.groups.includes(grupo)) : stats.pending;
-  const tokens = tab === "faltam" ? await personalTokens(pending.map((m) => m.id)) : new Map<string, string>();
+  const contacts = tab === "faltam" ? await memberContacts(pending.map((m) => m.id)) : new Map<string, { token: string; phone: string }>();
   const memberRows = responses.filter((r) => r.member_id);
   const guestRows = responses.filter((r) => !r.member_id);
   const href = (t: string, g = grupo) => `?tab=${t}${g ? `&grupo=${encodeURIComponent(g)}` : ""}`;
@@ -110,14 +112,30 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
             ))}
             <span className="flex-1" />
             <CopyButton text={pending.map((m) => m.name).join("\n")} label="Copiar nomes" />
-            <CopyButton text={pending.map((m) => `${m.name}: ${link}?t=${tokens.get(m.id) ?? ""}`).join("\n")} label="Copiar links pessoais" />
+            <CopyButton text={pending.map((m) => `${m.name}: ${link}?t=${contacts.get(m.id)?.token ?? ""}`).join("\n")} label="Copiar links pessoais" />
           </div>
           <ul className="mt-3 divide-y divide-hm-line/60 rounded-2xl border border-hm-line bg-hm-card">
             {pending.length === 0 && <li className="p-5 text-center text-hm-muted">Todo mundo respondeu 🎉</li>}
             {pending.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                <span className="flex items-center gap-3"><Avatar name={m.name} />{m.name}</span>
-                <GroupPills groups={m.groups} />
+                <span className="flex min-w-0 items-center gap-3"><Avatar name={m.name} /><span className="truncate">{m.name}</span></span>
+                <span className="flex shrink-0 items-center gap-3">
+                  <span className="hidden sm:block"><GroupPills groups={m.groups} /></span>
+                  {contacts.get(m.id) && (
+                    <a
+                      href={whatsappLink(
+                        contacts.get(m.id)!.phone,
+                        reminderMessage({ name: m.name, title: event.title, startsAt: event.starts_at, location: event.location, link: `${link}?t=${contacts.get(m.id)!.token}` }),
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Chamar ${m.name} no WhatsApp`}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-hm-success px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                    >
+                      <WhatsAppIcon /> WhatsApp
+                    </a>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

@@ -76,10 +76,11 @@ export async function listMembers() {
   return data as { id: string; name: string; phone: string; groups: string[]; status: string; personal_token: string; last_synced_at: string | null }[];
 }
 
-export async function personalTokens(ids: string[]) {
+/** Token do link pessoal e telefone (só para montar links; o telefone não é exibido) de cada membro. */
+export async function memberContacts(ids: string[]) {
   await requireAdmin();
-  if (!ids.length) return new Map<string, string>();
-  const { data, error } = await supabaseAdmin().from("hm_members").select("id, personal_token").in("id", ids);
+  if (!ids.length) return new Map<string, { token: string; phone: string }>();
+  const { data, error } = await supabaseAdmin().from("hm_members").select("id, personal_token, phone").in("id", ids);
   if (error) throw error;
-  return new Map(data.map((m) => [m.id, m.personal_token as string]));
+  return new Map(data.map((m) => [m.id as string, { token: m.personal_token as string, phone: m.phone as string }]));
 }
