@@ -5,9 +5,9 @@ import Link from "next/link";
 export function BrandHeader({ children }: { children?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-10 bg-hm-bg shadow-hm-header">
-      <div className={`mx-auto flex h-16 w-full max-w-5xl items-center px-4 ${children ? "justify-between" : "justify-center"}`}>
+      <div className={`mx-auto flex h-20 w-full max-w-5xl items-center px-4 ${children ? "justify-between" : "justify-center"}`}>
         <Link href={children ? "/admin" : "#"} aria-label="Hunimark" className="flex items-center">
-          <Image src="/hunimark-logo.png" alt="Hunimark" width={200} height={80} priority className="h-10 w-auto" />
+          <Image src="/hunimark-logo.png" alt="Hunimark" width={200} height={80} priority className="h-14 w-auto sm:h-16" />
         </Link>
         {children}
       </div>
