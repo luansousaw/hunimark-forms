@@ -34,7 +34,7 @@ Quer só olhar as telas, sem criar conta nem banco? Depois do `npm install`:
 npm run demo
 ```
 
-Abre em `http://localhost:3100/e/kart-dez-2026` (formulário) e `http://localhost:3100/admin` (painel, sem senha), com o evento do kart e os membros de exemplo que já estão no repositório (`events/exemplo-kart.json`, `examples/membros-exemplo.json`). Tudo fica só na memória e some ao reiniciar. Também liga sozinho no `npm run dev` se as chaves do banco ainda não estiverem no `.env.local`; um aviso amarelo no topo mostra que é demonstração. Em produção ele **nunca** liga sozinho.
+Abre em `http://localhost:4317/e/kart-dez-2026` (formulário) e `http://localhost:4317/admin` (painel, sem senha), com o evento do kart e os membros de exemplo que já estão no repositório (`events/exemplo-kart.json`, `examples/membros-exemplo.json`). Tudo fica só na memória e some ao reiniciar. Também liga sozinho no `npm run dev` se as chaves do banco ainda não estiverem no `.env.local`; um aviso amarelo no topo mostra que é demonstração. Em produção ele **nunca** liga sozinho.
 
 
 ## Instalação (uma vez só, uns 30 minutos)
