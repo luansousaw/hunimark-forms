@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventDetail, personalTokens } from "@/lib/admin-data";
-import { brl } from "@/components/field-input";
+import { brl } from "@/lib/format";
 import { CopyButton } from "@/components/copy-button";
 import { fmtDate, pct, PillTabs, ProgressBar, StatCard, StatusBadge } from "@/components/admin-ui";
 import { setEventStatus, setPaid } from "../../../actions";

@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Field } from "@/lib/event-spec";
-import { brl, FieldInput } from "@/components/field-input";
+import { FieldInput } from "@/components/field-input";
+import { brl } from "@/lib/format";
 import { IdentifyStep, type Guest } from "@/components/identify-step";
 
 type Existing = { answers: Record<string, unknown>; total_cents: number } | null;

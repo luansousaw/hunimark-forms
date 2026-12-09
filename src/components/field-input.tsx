@@ -1,8 +1,8 @@
 "use client";
 
 import type { Field } from "@/lib/event-spec";
+import { brl } from "@/lib/format";
 
-export const brl = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const box =
   "w-full rounded-xl border border-hm-line bg-white px-4 py-3 text-base outline-none focus:border-hm-navy focus-visible:ring-2 focus-visible:ring-hm-navy/30";

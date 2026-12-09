@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listEventsWithStats } from "@/lib/admin-data";
-import { brl } from "@/components/field-input";
+import { brl } from "@/lib/format";
 import { fmtDate, pct, ProgressBar, StatusBadge } from "@/components/admin-ui";
 
 export default async function EventsPage() {
