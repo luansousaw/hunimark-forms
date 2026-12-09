@@ -1,5 +1,8 @@
 import "server-only";
 import { supabaseAdmin } from "./supabase/server";
+import { requireAdmin } from "./admin-session";
+
+// Toda função exportada daqui checa o admin: o layout sozinho não protege (páginas renderizam em paralelo ao layout).
 import { eventStats, type StatsMember, type StatsResponse } from "./event-stats";
 import type { Field } from "./event-spec";
 
@@ -28,6 +31,7 @@ async function activeMembers(): Promise<StatsMember[]> {
 }
 
 export async function listEventsWithStats() {
+  await requireAdmin();
   const db = supabaseAdmin();
   const [{ data: events, error: e1 }, { data: responses, error: e2 }, members] = await Promise.all([
     db.from("hm_events").select("id, slug, title, starts_at, location, status, closes_at, fields").order("starts_at", { ascending: false }),
@@ -43,6 +47,7 @@ export async function listEventsWithStats() {
 }
 
 export async function getEventDetail(slug: string) {
+  await requireAdmin();
   const db = supabaseAdmin();
   const { data: event, error } = await db.from("hm_events").select("*").eq("slug", slug).maybeSingle();
   if (error) throw error;
@@ -61,6 +66,7 @@ export async function getEventDetail(slug: string) {
 }
 
 export async function listMembers() {
+  await requireAdmin();
   const { data, error } = await supabaseAdmin()
     .from("hm_members")
     .select("id, name, phone, groups, status, personal_token, last_synced_at")
@@ -71,6 +77,7 @@ export async function listMembers() {
 }
 
 export async function personalTokens(ids: string[]) {
+  await requireAdmin();
   if (!ids.length) return new Map<string, string>();
   const { data, error } = await supabaseAdmin().from("hm_members").select("id, personal_token").in("id", ids);
   if (error) throw error;
