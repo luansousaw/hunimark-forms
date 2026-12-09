@@ -20,3 +20,16 @@ O formato de entrada do `members:sync` (`[{name, phone, group}]`) serve para qua
 
 ## Decisão (Luan, 2026-12-09)
 Os grupos reais ficam em outro WhatsApp e o Luan não está em todos. Desenvolvimento e testes usam membros fictícios (`examples/membros-exemplo.json`). A leitura real dos grupos é feita pelo Álvaro na configuração, com a skill `/sincronizar-membros`, que começa validando se os números aparecem e cai no plano B (planilha nome+telefone+grupo) se não aparecerem.
+
+## Teste 2 — comunidade real (2026-12-09, outro WhatsApp do Luan)
+Comunidade **"Hunimark Clube de Curitiba"** (11 grupos). Grupos que o Luan participa: Bate Papo (64 membros), Grupo Quinta, MarketPlace, Mastermind, Pontuação 1x1, Negócio Fechado. **Não participa** de Grupo Terça, Quarta, Sexta, Grupo de pontos ("Grupos em que você pode entrar"). Álvaro Moisés é admin.
+
+Lista completa de membros ("Ver tudo" → painel "Pesquisar membros", lista virtualizada; rolar e ler `[role=listitem]`), formatos encontrados em 64 membros (só contagem, nenhum dado copiado):
+- **Contato salvo (~45):** só o nome; o telefone **não aparece na lista** → precisa abrir o contato (clique → "Dados do contato") para ler o número.
+- **Não salvo com número visível (~16):** `~apelido` + `+55 …`.
+- **Não salvo com número oculto (~7, ~10%):** só `~apelido` → número indisponível no WhatsApp Web.
+
+### Conclusão para `/sincronizar-membros`
+1. Rodar no WhatsApp de quem está em **todos** os grupos de dia (Álvaro).
+2. Por grupo de dia: abrir Dados do grupo → Ver tudo → rolar a lista; para não salvos, ler o número da própria linha; para salvos, abrir cada contato e ler o número.
+3. Quem ficar sem número (oculto) vai para uma lista "sem telefone" no relatório; o Álvaro completa manualmente (ou o membro entra como convidado e o admin vincula depois — fase 2).
