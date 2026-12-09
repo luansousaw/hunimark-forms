@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getEventDetail, personalTokens } from "@/lib/admin-data";
 import { brl } from "@/lib/format";
 import { CopyButton } from "@/components/copy-button";
-import { fmtDate, pct, PillTabs, ProgressBar, StatCard, StatusBadge } from "@/components/admin-ui";
+import { Avatar, fmtDate, GroupPills, pct, PillTabs, ProgressBar, StatCard, StatusBadge } from "@/components/admin-ui";
 import { setEventStatus, setPaid } from "../../../actions";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string; grupo?: string }> };
@@ -60,11 +60,11 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
       </div>
 
       <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
-        <StatCard label="Confirmados" value={stats.confirmed} />
+        <StatCard label="Confirmados" value={stats.confirmed} tone="success" />
         <StatCard label="Não vão" value={stats.declined} />
-        <StatCard label="Faltam responder" value={stats.pending.length} hint={`${pct(stats.responseRate)} responderam`} />
+        <StatCard label="Faltam responder" value={stats.pending.length} hint={`${pct(stats.responseRate)} responderam`} tone="warn" />
         <StatCard label="Convidados" value={stats.guests} />
-        <StatCard label="Previsto" value={brl(stats.expected_cents)} hint={`${brl(stats.paid_cents)} pago`} />
+        <StatCard label="Previsto" value={brl(stats.expected_cents)} hint={`${brl(stats.paid_cents)} pago`} tone="navy" />
       </section>
       <div className="mt-3"><ProgressBar value={stats.responseRate} /></div>
 
@@ -76,10 +76,12 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
             <ul className="mt-2 grid gap-1.5">
               {f.options!.map((o) => {
                 const n = stats.byOption[`${f.id}:${o.id}`] ?? 0;
+                const max = Math.max(1, ...f.options!.map((x) => stats.byOption[`${f.id}:${x.id}`] ?? 0));
                 return (
-                  <li key={o.id} className="flex items-center justify-between rounded-xl bg-hm-raised/60 px-3 py-2 text-sm">
-                    <span>{o.label}</span>
-                    <span className="font-semibold tabular-nums">{n}</span>
+                  <li key={o.id} className="relative flex items-center justify-between overflow-hidden rounded-xl bg-hm-raised/60 px-3 py-2 text-sm">
+                    <span aria-hidden className="absolute inset-y-0 left-0 bg-hm-blue/20" style={{ width: `${(n / max) * 100}%` }} />
+                    <span className="relative">{o.label}</span>
+                    <span className="relative font-semibold tabular-nums">{n}</span>
                   </li>
                 );
               })}
@@ -113,9 +115,9 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
           <ul className="mt-3 divide-y divide-hm-line/60 rounded-2xl border border-hm-line bg-hm-card">
             {pending.length === 0 && <li className="p-5 text-center text-hm-muted">Todo mundo respondeu 🎉</li>}
             {pending.map((m) => (
-              <li key={m.id} className="flex items-center justify-between px-4 py-3 text-sm">
-                <span>{m.name}</span>
-                <span className="text-hm-muted">{m.groups.join(" · ")}</span>
+              <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <span className="flex items-center gap-3"><Avatar name={m.name} />{m.name}</span>
+                <GroupPills groups={m.groups} />
               </li>
             ))}
           </ul>
@@ -137,8 +139,13 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
               {(tab === "respostas" ? memberRows : guestRows).map((r) => (
                 <tr key={r.id} className="border-b border-hm-line/50 last:border-0">
                   <td className="px-4 py-3">
-                    {r.member?.name ?? r.guest_name}
-                    <span className="block text-xs text-hm-muted">{r.member ? r.member.groups.join(" · ") : r.guest_phone}</span>
+                    <span className="flex items-center gap-3">
+                      <Avatar name={r.member?.name ?? r.guest_name ?? "?"} />
+                      <span>
+                        {r.member?.name ?? r.guest_name}
+                        <span className="block text-xs text-hm-muted">{r.member ? r.member.groups.join(" · ") : `Convidado · ${r.guest_phone}`}</span>
+                      </span>
+                    </span>
                   </td>
                   <td className="px-4 py-3">{describe(r.answers)}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{brl(r.total_cents)}</td>
