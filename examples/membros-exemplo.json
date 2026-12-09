@@ -1,0 +1,10 @@
+[
+  { "name": "João Exemplo", "phone": "+55 41 90000-0001", "group": "Terça" },
+  { "name": "João Exemplo Silva", "phone": "+55 41 90000-0002", "group": "Quinta" },
+  { "name": "Ana Teste", "phone": "+55 41 90000-0003", "group": "Terça" },
+  { "name": "Ana Teste", "phone": "+55 41 90000-0003", "group": "Sexta" },
+  { "name": "Bruno Demo", "phone": "+55 41 90000-0004", "group": "Quinta" },
+  { "name": "Carla Modelo", "phone": "+55 41 90000-0005", "group": "Sexta" },
+  { "name": "Diego Amostra", "phone": "+55 41 90000-0006", "group": "Terça" },
+  { "name": "Érica Fictícia", "phone": "+55 41 90000-0007", "group": "Quinta" }
+]

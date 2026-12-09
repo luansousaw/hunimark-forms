@@ -17,3 +17,6 @@ Repetir o teste no WhatsApp de quem está nos grupos reais (Álvaro ou número p
 Plano B (se números ocultos): cadastro inicial pelo próprio formulário (membro informa celular uma vez e o admin aprova) ou exportação de contatos do celular do Álvaro (planilha nome+telefone+grupo) importada pelo mesmo `members:sync`.
 
 O formato de entrada do `members:sync` (`[{name, phone, group}]`) serve para qualquer uma das fontes, então o desenvolvimento segue.
+
+## Decisão (Luan, 2026-12-09)
+Os grupos reais ficam em outro WhatsApp e o Luan não está em todos. Desenvolvimento e testes usam membros fictícios (`examples/membros-exemplo.json`). A leitura real dos grupos é feita pelo Álvaro na configuração, com a skill `/sincronizar-membros`, que começa validando se os números aparecem e cai no plano B (planilha nome+telefone+grupo) se não aparecerem.
