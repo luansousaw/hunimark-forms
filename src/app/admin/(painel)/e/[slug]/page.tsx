@@ -50,6 +50,8 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
         </div>
         <div className="flex flex-wrap gap-2">
           <CopyButton text={link} label="Copiar link do formulário" />
+          <a href={`/admin/imprimir/${event.slug}?lista=confirmados`} target="_blank" className="rounded-full border border-hm-line bg-white px-4 py-2 text-sm font-medium text-hm-navy hover:bg-hm-raised">PDF confirmados</a>
+          <a href={`/admin/imprimir/${event.slug}?lista=completa`} target="_blank" className="rounded-full border border-hm-line bg-white px-4 py-2 text-sm font-medium text-hm-navy hover:bg-hm-raised">PDF lista completa</a>
           <a href={`/admin/e/${event.slug}/csv`} className="rounded-full border border-hm-line bg-white px-4 py-2 text-sm font-medium text-hm-navy hover:bg-hm-raised">Exportar CSV</a>
           {event.status !== "draft" && (
             <form action={setEventStatus.bind(null, event.slug, event.status === "open" ? "closed" : "open")}>
