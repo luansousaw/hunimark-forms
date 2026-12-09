@@ -1,7 +1,10 @@
 {
   "slug": "kart-dez-2026",
-  "title": "Kart | última etapa do ano",
-  "description": "Último encontro de kart do ano! Kart R$ 150 (paga na hora). Churrasco pós-kart R$ 40 por pessoa.",
+  "title": "Kart | Última etapa do ano",
+  "subtitle": "Kart + Churrasco",
+  "price_label": "Kart R$ 150 · Churrasco R$ 40",
+  "cover": "covers/kart-dez-2026.jpg",
+  "description": "Último encontro de kart do ano! O valor do kart é pago na hora. Churrasco pós-kart por pessoa.",
   "starts_at": "2026-12-12T17:00:00-03:00",
   "location": "Kart Park São José dos Pinhais",
   "status": "open",
@@ -9,7 +12,7 @@
     {
       "id": "participacao",
       "type": "single",
-      "label": "Vai para o kart? Kart R$ 150 (paga na hora). Churrasco pós-kart R$ 40 por pessoa.",
+      "label": "Você vai participar?",
       "required": true,
       "options": [
         { "id": "kart", "label": "Vou somente no kart", "price_cents": 15000 },

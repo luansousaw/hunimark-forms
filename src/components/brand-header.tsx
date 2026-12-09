@@ -1,14 +1,14 @@
-/** Cabeçalho com a marca, no estilo do app Hunimark. */
+import Image from "next/image";
+import Link from "next/link";
+
+/** Cabeçalho com a logo oficial. Sem filhos: logo centralizada (formulário público). Com filhos: logo à esquerda e menu à direita (painel). */
 export function BrandHeader({ children }: { children?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-10 bg-hm-bg shadow-hm-header">
-      <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4">
-        <span className="flex items-center gap-2 font-semibold tracking-wide text-hm-ink">
-          <span aria-hidden className="grid size-7 place-items-center rounded-lg border-2 border-hm-blue/70 text-xs font-bold text-hm-navy">
-            H
-          </span>
-          HUNIMARK
-        </span>
+      <div className={`mx-auto flex h-16 w-full max-w-5xl items-center px-4 ${children ? "justify-between" : "justify-center"}`}>
+        <Link href={children ? "/admin" : "#"} aria-label="Hunimark" className="flex items-center">
+          <Image src="/hunimark-logo.png" alt="Hunimark" width={200} height={80} priority className="h-10 w-auto" />
+        </Link>
         {children}
       </div>
     </header>

@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { EventSpecSchema, removedOptionIds, type Field } from "../src/lib/event-spec";
+import { capFirst, capSentences } from "../src/lib/text";
 
 const MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
 
@@ -17,7 +18,21 @@ async function main() {
     for (const i of parsed.error.issues) console.error(`  - ${i.path.join(".") || "(raiz)"}: ${i.message}`);
     process.exit(1);
   }
-  const spec = parsed.data;
+  const raw = parsed.data;
+  // Escrita padronizada: maiúscula no início de títulos, rótulos e frases
+  const spec = {
+    ...raw,
+    title: capFirst(raw.title),
+    subtitle: capFirst(raw.subtitle),
+    location: capFirst(raw.location),
+    price_label: capFirst(raw.price_label),
+    description: capSentences(raw.description),
+    fields: raw.fields.map((f) => ({
+      ...f,
+      label: capFirst(f.label),
+      options: f.options?.map((o) => ({ ...o, label: capFirst(o.label) })),
+    })),
+  };
 
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false },
@@ -62,6 +77,8 @@ async function main() {
   const row = {
     slug: spec.slug,
     title: spec.title,
+    subtitle: spec.subtitle,
+    price_label: spec.price_label,
     description: spec.description,
     starts_at: spec.starts_at,
     location: spec.location,

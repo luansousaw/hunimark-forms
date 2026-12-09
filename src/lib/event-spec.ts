@@ -23,6 +23,8 @@ export const FieldSchema = z
 export const EventSpecSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug: minúsculas, números e hífens"),
   title: z.string().min(1),
+  subtitle: z.string().default(""),
+  price_label: z.string().default(""),
   description: z.string().default(""),
   starts_at: z.string().refine((s) => !Number.isNaN(Date.parse(s)), "data inválida"),
   location: z.string().default(""),

@@ -30,7 +30,7 @@ export function identifyStore(): IdentifyStore {
 export async function getEventBySlug(slug: string) {
   const { data, error } = await supabaseAdmin().from("hm_events").select("*").eq("slug", slug).maybeSingle();
   if (error) throw error;
-  return data as (StoredEvent & { title: string; description: string; starts_at: string; location: string; cover_url: string | null }) | null;
+  return data as (StoredEvent & { title: string; description: string; starts_at: string; location: string; cover_url: string | null; subtitle: string; price_label: string }) | null;
 }
 
 export async function getMemberByToken(token: string) {
