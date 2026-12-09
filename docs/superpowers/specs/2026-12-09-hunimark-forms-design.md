@@ -154,7 +154,7 @@ Tipos MVP: `text`, `textarea`, `single`, `multi`, `number`. Nome não é campo: 
 - Convidado ("não estou na lista") permitido, separado do controle de presença.
 - Opção "não vou" conta como resposta.
 - Busca mostra só nomes de membros ativos; nunca telefones.
-- Admins definidos em `ADMIN_EMAILS` (lista separada por vírgula), login por link mágico do Supabase.
+- Painel protegido por senha (`ADMIN_PASSWORD`, sessão assinada de 30 dias). Mudou de login por email porque o projeto Supabase (CENTRAL OPERACIONAL) é compartilhado com outros sistemas.
 
 ## 9. Deixado para quem construir
 - Layout exato das telas (seguir painel-base no admin; formulário público com a identidade visual do Hunimark: azul/preto da capa).

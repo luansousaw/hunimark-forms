@@ -1,0 +1,78 @@
+import "server-only";
+import { supabaseAdmin } from "./supabase/server";
+import { eventStats, type StatsMember, type StatsResponse } from "./event-stats";
+import type { Field } from "./event-spec";
+
+export type AdminEvent = {
+  id: string;
+  slug: string;
+  title: string;
+  starts_at: string;
+  location: string;
+  status: "draft" | "open" | "closed";
+  closes_at: string | null;
+  fields: Field[];
+};
+
+export type AdminResponse = StatsResponse & {
+  id: string;
+  guest_phone: string | null;
+  updated_at: string;
+  member: { name: string; groups: string[] } | null;
+};
+
+async function activeMembers(): Promise<StatsMember[]> {
+  const { data, error } = await supabaseAdmin().from("hm_members").select("id, name, groups").eq("status", "active").order("name");
+  if (error) throw error;
+  return data;
+}
+
+export async function listEventsWithStats() {
+  const db = supabaseAdmin();
+  const [{ data: events, error: e1 }, { data: responses, error: e2 }, members] = await Promise.all([
+    db.from("hm_events").select("id, slug, title, starts_at, location, status, closes_at, fields").order("starts_at", { ascending: false }),
+    db.from("hm_responses").select("event_id, member_id, guest_name, answers, total_cents, paid"),
+    activeMembers(),
+  ]);
+  if (e1) throw e1;
+  if (e2) throw e2;
+  return (events as AdminEvent[]).map((ev) => ({
+    event: ev,
+    stats: eventStats(members, responses.filter((r) => r.event_id === ev.id), ev.fields),
+  }));
+}
+
+export async function getEventDetail(slug: string) {
+  const db = supabaseAdmin();
+  const { data: event, error } = await db.from("hm_events").select("*").eq("slug", slug).maybeSingle();
+  if (error) throw error;
+  if (!event) return null;
+  const [{ data: responses, error: e2 }, members] = await Promise.all([
+    db
+      .from("hm_responses")
+      .select("id, member_id, guest_name, guest_phone, answers, total_cents, paid, updated_at, member:hm_members(name, groups)")
+      .eq("event_id", event.id)
+      .order("updated_at", { ascending: false }),
+    activeMembers(),
+  ]);
+  if (e2) throw e2;
+  const rows = responses as unknown as AdminResponse[];
+  return { event: event as AdminEvent, responses: rows, members, stats: eventStats(members, rows, event.fields) };
+}
+
+export async function listMembers() {
+  const { data, error } = await supabaseAdmin()
+    .from("hm_members")
+    .select("id, name, phone, groups, status, personal_token, last_synced_at")
+    .order("status")
+    .order("name");
+  if (error) throw error;
+  return data as { id: string; name: string; phone: string; groups: string[]; status: string; personal_token: string; last_synced_at: string | null }[];
+}
+
+export async function personalTokens(ids: string[]) {
+  if (!ids.length) return new Map<string, string>();
+  const { data, error } = await supabaseAdmin().from("hm_members").select("id, personal_token").in("id", ids);
+  if (error) throw error;
+  return new Map(data.map((m) => [m.id, m.personal_token as string]));
+}
