@@ -1,16 +1,25 @@
 @import "tailwindcss";
 
+/* Identidade visual do app Hunimark (app.hunimark.com.br), versão clara */
 @theme inline {
-  --color-hm-bg: #05070d;
-  --color-hm-card: #0d1220;
-  --color-hm-line: #1c2540;
-  --color-hm-blue: #2f7bff;
-  --color-hm-blue-soft: #8fb6ff;
+  --color-hm-bg: #f6f7f9;
+  --color-hm-card: #ffffff;
+  --color-hm-raised: #eef0f4;
+  --color-hm-line: #b3c0db;
+  --color-hm-ink: #171c26;
+  --color-hm-muted: #676f7e;
+  --color-hm-navy: #13316c;
+  --color-hm-blue: #4586f7;
+  --color-hm-dark: #0f121a;
+  --color-hm-success: #16a34a;
+  --radius-hm: 0.75rem;
+  --shadow-hm-header: 0 2px 12px -2px rgb(19 49 108 / 0.35);
+  --shadow-hm-glow: 0 0 6px 0 rgb(69 134 247 / 0.5), 0 0 24px -4px rgb(69 134 247 / 0.45);
   --font-sans: var(--font-geist-sans);
 }
 
 body {
   background: var(--color-hm-bg);
-  color: #e8ecf5;
-  font-family: var(--font-sans), system-ui, sans-serif;
+  color: var(--color-hm-ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }

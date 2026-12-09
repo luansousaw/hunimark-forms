@@ -5,7 +5,7 @@ import type { Field } from "@/lib/event-spec";
 export const brl = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const box =
-  "w-full rounded-xl border border-hm-line bg-hm-bg px-4 py-3 text-base outline-none focus:border-hm-blue focus-visible:ring-2 focus-visible:ring-hm-blue/40";
+  "w-full rounded-xl border border-hm-line bg-white px-4 py-3 text-base outline-none focus:border-hm-navy focus-visible:ring-2 focus-visible:ring-hm-navy/30";
 
 export function FieldInput({
   field,
@@ -21,10 +21,10 @@ export function FieldInput({
   const label = (
     <span className="font-medium">
       {field.label}
-      {field.required && <span className="text-red-400" aria-hidden> *</span>}
+      {field.required && <span className="text-red-600" aria-hidden> *</span>}
     </span>
   );
-  const err = error && <p role="alert" className="text-sm text-red-400">{error}</p>;
+  const err = error && <p role="alert" className="text-sm text-red-600">{error}</p>;
 
   if (field.type === "single" || field.type === "multi") {
     const multi = field.type === "multi";
@@ -37,20 +37,20 @@ export function FieldInput({
           return (
             <label
               key={o.id}
-              className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 ${on ? "border-hm-blue bg-hm-blue/10" : "border-hm-line"}`}
+              className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 ${on ? "border-hm-navy bg-hm-navy/10" : "border-hm-line"}`}
             >
               <input
                 type={multi ? "checkbox" : "radio"}
                 name={field.id}
                 checked={on}
                 required={field.required && !multi}
-                className="size-5 accent-hm-blue"
+                className="size-5 accent-hm-navy"
                 onChange={() =>
                   onChange(multi ? (on ? selected.filter((s) => s !== o.id) : [...selected, o.id]) : o.id)
                 }
               />
               <span className="flex-1">{o.label}</span>
-              {!!o.price_cents && <span className="text-sm text-hm-blue-soft">{brl(o.price_cents)}</span>}
+              {!!o.price_cents && <span className="text-sm text-hm-navy">{brl(o.price_cents)}</span>}
             </label>
           );
         })}

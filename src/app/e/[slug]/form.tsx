@@ -59,30 +59,30 @@ export function EventForm({
   }
 
   const header = (
-    <p className="mb-4 text-sm text-slate-300">
-      Respondendo como <strong className="text-white">{who}</strong>
+    <p className="mb-4 text-sm text-hm-muted">
+      Respondendo como <strong className="text-hm-ink">{who}</strong>
       {member ? (
-        <>{" · "}<button type="button" className="text-hm-blue-soft underline" onClick={forget}>não é você?</button></>
+        <>{" · "}<button type="button" className="text-hm-navy underline" onClick={forget}>não é você?</button></>
       ) : (
-        <>{" (convidado) · "}<button type="button" className="text-hm-blue-soft underline" onClick={() => setGuest(null)}>voltar</button></>
+        <>{" (convidado) · "}<button type="button" className="text-hm-navy underline" onClick={() => setGuest(null)}>voltar</button></>
       )}
     </p>
   );
 
   if (done && !editing)
     return (
-      <div className="rounded-2xl border border-hm-blue/40 bg-hm-card p-5">
+      <div className="rounded-2xl border border-hm-line bg-hm-card p-5">
         {header}
         <p className="text-lg font-semibold">✅ Resposta registrada!</p>
-        <ul className="mt-3 grid gap-1 text-sm text-slate-300">
+        <ul className="mt-3 grid gap-1 text-sm text-hm-muted">
           {fields.map((f) => (
             <li key={f.id}>
-              <span className="text-slate-400">{f.label}:</span> {describe(f, answers[f.id])}
+              <span className="text-hm-muted">{f.label}:</span> {describe(f, answers[f.id])}
             </li>
           ))}
         </ul>
         {done.total_cents > 0 && <p className="mt-3">Total: <strong>{brl(done.total_cents)}</strong> (pago no local)</p>}
-        <button className="mt-4 text-sm text-hm-blue-soft underline" onClick={() => setEditing(true)}>Editar resposta</button>
+        <button className="mt-4 text-sm text-hm-navy underline" onClick={() => setEditing(true)}>Editar resposta</button>
       </div>
     );
 
@@ -92,9 +92,9 @@ export function EventForm({
       {fields.map((f) => (
         <FieldInput key={f.id} field={f} value={answers[f.id]} error={errors[f.id]} onChange={(v) => setAnswers({ ...answers, [f.id]: v })} />
       ))}
-      {message && <p role="alert" className="text-sm text-red-400">{message}</p>}
+      {message && <p role="alert" className="text-sm text-red-600">{message}</p>}
       <button
-        className="w-full rounded-xl bg-hm-blue px-4 py-3 font-semibold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hm-blue-soft"
+        className="w-full rounded-full bg-hm-navy px-4 py-3 font-semibold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hm-blue"
         disabled={busy}
       >
         {busy ? "Enviando…" : existing || done ? "Salvar alteração" : "Enviar resposta"}

@@ -6,9 +6,9 @@ type Hit = { id: string; name: string; groups: string[] };
 export type Guest = { name: string; phone: string };
 
 const input =
-  "w-full rounded-xl border border-hm-line bg-hm-bg px-4 py-3 text-base outline-none focus:border-hm-blue focus-visible:ring-2 focus-visible:ring-hm-blue/40";
+  "w-full rounded-xl border border-hm-line bg-white px-4 py-3 text-base outline-none focus:border-hm-navy focus-visible:ring-2 focus-visible:ring-hm-navy/30";
 const primary =
-  "w-full rounded-xl bg-hm-blue px-4 py-3 font-semibold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hm-blue-soft";
+  "w-full rounded-full bg-hm-navy px-4 py-3 font-semibold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hm-blue";
 
 /** Passo de identificação: busca o nome + 4 dígitos, ou entra como convidado. */
 export function IdentifyStep({ onMember, onGuest }: { onMember: () => void; onGuest: (g: Guest) => void }) {
@@ -62,7 +62,7 @@ export function IdentifyStep({ onMember, onGuest }: { onMember: () => void; onGu
         <button className={primary} disabled={!guest.name.trim() || guest.phone.replace(/\D/g, "").length < 10} onClick={() => onGuest(guest)}>
           Continuar
         </button>
-        <button className="text-sm text-hm-blue-soft underline" onClick={() => setMode("member")}>Sou membro, voltar</button>
+        <button className="text-sm text-hm-navy underline" onClick={() => setMode("member")}>Sou membro, voltar</button>
       </div>
     );
 
@@ -82,23 +82,23 @@ export function IdentifyStep({ onMember, onGuest }: { onMember: () => void; onGu
                   <button
                     role="option"
                     aria-selected={false}
-                    className="flex w-full items-center justify-between rounded-xl border border-hm-line px-4 py-3 text-left hover:border-hm-blue focus-visible:border-hm-blue"
+                    className="flex w-full items-center justify-between rounded-xl border border-hm-line px-4 py-3 text-left hover:border-hm-navy focus-visible:border-hm-navy"
                     onClick={() => { setPicked(h); setHits([]); }}
                   >
                     <span>{h.name}</span>
-                    {h.groups.length > 0 && <span className="text-xs text-slate-400">{h.groups.join(" · ")}</span>}
+                    {h.groups.length > 0 && <span className="text-xs text-hm-muted">{h.groups.join(" · ")}</span>}
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          {q.trim().length >= 2 && hits.length === 0 && <p className="text-sm text-slate-400">Nenhum membro encontrado com esse nome.</p>}
+          {q.trim().length >= 2 && hits.length === 0 && <p className="text-sm text-hm-muted">Nenhum membro encontrado com esse nome.</p>}
         </>
       ) : (
         <>
           <p className="text-sm">
             <strong>{picked.name}</strong>{" "}
-            <button className="text-hm-blue-soft underline" onClick={() => { setPicked(null); setDigits(""); setError(""); }}>trocar</button>
+            <button className="text-hm-navy underline" onClick={() => { setPicked(null); setDigits(""); setError(""); }}>trocar</button>
           </p>
           <label className="grid gap-1 text-sm">
             Últimos 4 dígitos do seu celular
@@ -117,8 +117,8 @@ export function IdentifyStep({ onMember, onGuest }: { onMember: () => void; onGu
           </button>
         </>
       )}
-      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <button className="text-sm text-slate-400 underline" onClick={() => setMode("guest")}>Não estou na lista</button>
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      <button className="text-sm text-hm-muted underline" onClick={() => setMode("guest")}>Não estou na lista</button>
     </div>
   );
 }
