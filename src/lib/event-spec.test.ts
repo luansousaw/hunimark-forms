@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { EventSpecSchema } from "./event-spec";
+import { EventSpecSchema, removedOptionIds } from "./event-spec";
+
+describe("removedOptionIds", () => {
+  it("lista opções removidas como campo:opção", () => {
+    const old = [{ id: "p", type: "single" as const, label: "x", required: true, options: [{ id: "a", label: "A" }, { id: "b", label: "B" }] }];
+    const next = [{ id: "p", type: "single" as const, label: "x", required: true, options: [{ id: "a", label: "A2" }] }];
+    expect(removedOptionIds(old, next)).toEqual(["p:b"]);
+    expect(removedOptionIds(old, [])).toEqual(["p:a", "p:b"]);
+  });
+});
 
 const validSpec = {
   slug: "kart-dez-2026",

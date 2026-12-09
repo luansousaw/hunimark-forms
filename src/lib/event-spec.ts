@@ -41,3 +41,9 @@ export const EventSpecSchema = z.object({
 export type Option = z.infer<typeof OptionSchema>;
 export type Field = z.infer<typeof FieldSchema>;
 export type EventSpec = z.infer<typeof EventSpecSchema>;
+
+/** Opções que existiam em `old` e sumiram em `next`, como "campo:opção". Usado para não deixar respostas órfãs. */
+export function removedOptionIds(old: Field[], next: Field[]): string[] {
+  const keep = new Set(next.flatMap((f) => (f.options ?? []).map((o) => `${f.id}:${o.id}`)));
+  return old.flatMap((f) => (f.options ?? []).map((o) => `${f.id}:${o.id}`)).filter((k) => !keep.has(k));
+}
