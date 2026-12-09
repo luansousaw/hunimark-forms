@@ -10,7 +10,8 @@
     "test": "vitest run",
     "members:sync": "tsx --env-file=.env.local scripts/members-sync.ts",
     "event:upsert": "tsx --env-file=.env.local scripts/event-upsert.ts",
-    "pending": "tsx --env-file=.env.local scripts/pending.ts"
+    "pending": "tsx --env-file=.env.local scripts/pending.ts",
+    "limpar-teste": "tsx --env-file=.env.local scripts/clean-test-data.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

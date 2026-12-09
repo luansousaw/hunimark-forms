@@ -14,7 +14,7 @@ Fale em português simples, um passo por vez, e confirme cada passo antes do pr�
 ## 2. Banco (Supabase)
 1. O operador precisa de uma conta em supabase.com e de um projeto (plano grátis serve; região São Paulo `sa-east-1` é a mais rápida para o Brasil). Se o MCP do Supabase estiver conectado, liste os projetos e pergunte qual usar; se não, peça para criar no site e dizer o nome.
    - Pode ser um projeto que já tem outras coisas: todas as tabelas daqui começam com `hm_` e não mexem no resto.
-2. Aplique `supabase/migrations/0001_init.sql` (pelo MCP `apply_migration`, ou peça para colar no SQL Editor do Supabase e rodar).
+2. Aplique **todos** os arquivos de `supabase/migrations/`, em ordem numérica (`0001_init.sql`, `0002_event_card.sql`, …), pelo MCP `apply_migration` ou pedindo ao operador que cole cada um no SQL Editor do Supabase e rode. Se já aplicou algum antes, o SQL é seguro para repetir (`if not exists`); em caso de erro de "já existe", pule aquele arquivo.
 3. Confirme: devem existir `hm_members`, `hm_events`, `hm_responses`, `hm_identify_attempts`.
 
 ## 3. Arquivo `.env.local`
@@ -37,4 +37,6 @@ Teste: `npm run dev` → abrir `http://localhost:3000/admin`.
 
 ## 5. Primeiros dados
 - Rode a skill `/sincronizar-membros`.
-- Crie um evento de teste com `/criar-evento`, abra o link no celular, responda e veja no `/admin`. Depois feche ou apague o teste.
+- Teste com os exemplos: `npm run members:sync -- examples/membros-exemplo.json` e `npm run event:upsert -- events/exemplo-kart.json`. Abra o link no celular, responda como "Ana Teste" (últimos dígitos `0003`) e veja no `/admin`.
+- **Antes de usar de verdade**, apague os exemplos (com o OK do operador): `npm run limpar-teste -- --yes`. Isso apaga todos os membros, eventos e respostas das tabelas `hm_`.
+- Depois: `/sincronizar-membros` com os dados reais.
