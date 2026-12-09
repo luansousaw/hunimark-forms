@@ -15,13 +15,27 @@ Depois é só perguntar **"quem falta?"**, chamar cada pessoa no WhatsApp e impr
 | Planilha | Botão **Exportar CSV** (abre no Excel) |
 | Marcar quem pagou | Aba **Membros** do evento → botão "Não pago / Pago" |
 | Fechar as respostas | Botão **Encerrar respostas** (ou o prazo `closes_at` do evento) |
-| Atualizar membros | *"Sincroniza os membros"* (skill `/sincronizar-membros`), lê os grupos no WhatsApp Web |
+| Atualizar membros | *"Sincroniza os membros"* (skill `/sincronizar-membros`): WhatsApp, planilha, outro sistema ou manual |
 
-**Para o membro:** abre o link → digita o nome → confirma com os **4 últimos dígitos do celular** → responde.
-O celular fica lembrado por 1 ano. Quem recebe o **link pessoal** nem precisa se identificar.
-Quem não está na lista usa "Não estou na lista" e responde como convidado.
+**Para o membro:** abre o link → digita **nome e sobrenome** → responde. Sem login, sem senha, sem código.
+O sistema procura esse nome na lista de membros. Se não achar com certeza, a resposta fica "sem vínculo" e o organizador vincula no painel. Quem recebe o **link pessoal** (botão WhatsApp) nem precisa digitar o nome.
+Todo mundo é tratado como gente de confiança: o objetivo é facilidade, não segurança.
+
+> **Este projeto é um ponto de partida.** Está pronto para usar, mas foi feito para o Álvaro e o Claude dele adaptarem: textos, visual, perguntas, base de membros, banco de dados e mensagens de WhatsApp podem ser mudados conversando com o Claude. Veja [`CLAUDE.md`](CLAUDE.md) para saber onde mexer.
 
 ---
+
+
+## Ver o sistema sem banco (modo demonstração)
+
+Quer só olhar as telas, sem criar conta nem banco? Depois do `npm install`:
+
+```
+npm run demo
+```
+
+Abre em `http://localhost:3100/e/kart-dez-2026` (formulário) e `http://localhost:3100/admin` (painel, sem senha), com o evento do kart e os membros de exemplo que já estão no repositório (`events/exemplo-kart.json`, `examples/membros-exemplo.json`). Tudo fica só na memória e some ao reiniciar. Também liga sozinho no `npm run dev` se as chaves do banco ainda não estiverem no `.env.local`; um aviso amarelo no topo mostra que é demonstração. Em produção ele **nunca** liga sozinho.
+
 
 ## Instalação (uma vez só, uns 30 minutos)
 
@@ -59,7 +73,7 @@ Ele vai pedir que **você mesmo** cole as chaves secretas no arquivo (elas nunca
 
 > **Resumo do que o `/configurar` faz** (caso queira conferir ou fazer manualmente, os passos detalhados estão em [`.claude/skills/configurar/SKILL.md`](.claude/skills/configurar/SKILL.md)):
 > 1. `npm install`
-> 2. Cria um projeto no Supabase e aplica os arquivos de `supabase/migrations/` na ordem (`0001`, `0002`…).
+> 2. Cria um projeto no Supabase e aplica os arquivos de `supabase/migrations/` na ordem (`0001`, `0002`, `0003`…). Tudo sobre o banco está em [`docs/banco-de-dados.md`](docs/banco-de-dados.md).
 > 3. Cria o `.env.local` a partir do `.env.example`.
 > 4. Cria **o seu repositório privado no GitHub** com estes arquivos (necessário para a Vercel publicar), importa na Vercel, cadastra as mesmas variáveis e publica.
 > 5. Atualiza `NEXT_PUBLIC_SITE_URL` com o endereço final e republica.
@@ -69,14 +83,14 @@ Ele vai pedir que **você mesmo** cole as chaves secretas no arquivo (elas nunca
 npm run members:sync -- examples/membros-exemplo.json
 npm run event:upsert -- events/exemplo-kart.json
 ```
-Abra o link impresso, responda como um membro de teste (ex.: "Ana Teste", últimos 4 dígitos `0003`) e veja em `/admin`.
+Abra o link impresso, responda digitando **Ana Teste** (e depois um nome que não está na lista, para ver o "sem vínculo") e veja em `/admin`.
 Quando terminar, apague tudo com:
 ```
 npm run limpar-teste -- --yes
 ```
 
 ### 5. Trazer os membros de verdade
-Diga ao Claude: **"sincroniza os membros"**. Precisa do **Chrome com a extensão Claude in Chrome** e do **WhatsApp Web** aberto na conta de quem está em todos os grupos de turma. O Claude lê os grupos, mostra um resumo (novos, saíram, sem telefone) e só grava depois do seu OK.
+Você escolhe a fonte: **comunidade do WhatsApp**, **planilha** (CSV/Google Sheets), **outro banco ou sistema**, ou **manual** no painel. Diga ao Claude: **"sincroniza os membros"** e ele pergunta qual prefere. Todas mostram um resumo (novos, saíram, sem telefone) e só gravam depois do seu OK. Guia completo: [`docs/base-de-membros.md`](docs/base-de-membros.md).
 
 ---
 
@@ -99,8 +113,8 @@ Uma imagem horizontal (ideal 1600×900) com o assunto na metade de cima. No celu
 |---|---|
 | "Senha incorreta" no painel | A senha é a `ADMIN_PASSWORD`. Na Vercel, confira em Settings → Environment Variables e faça **Redeploy** depois de mudar. |
 | Links saem com `localhost` | `NEXT_PUBLIC_SITE_URL` está errado. Ajuste (no `.env.local` e na Vercel) e republique. |
-| Membro não encontra o próprio nome | Ele pode estar fora dos grupos, ou o nome no WhatsApp é diferente. Corrija o nome em **Membros** no painel ou use o link pessoal. |
-| "Muitas tentativas" | 5 erros de dígitos em 15 minutos bloqueiam a identificação. Aguarde ou use o link pessoal. |
+| A resposta de alguém aparece em **Sem vínculo** | O nome digitado não bateu com um membro (ou bateu com dois). Abra a aba **Sem vínculo** do evento e escolha o membro certo em **Vincular**. Para evitar, deixe nomes completos na base. |
+| "Muitas tentativas" no painel | 5 senhas erradas em 15 minutos bloqueiam o login do `/admin`. Aguarde 15 minutos. |
 | Sincronização aborta dizendo que muitos membros sairiam | Provavelmente um grupo não foi lido por inteiro. Confira os grupos antes de forçar. |
 | Algo quebrou depois de atualizar | Rode `npm install` e `npm test`. Se persistir, peça ao Claude para investigar. |
 
@@ -115,5 +129,6 @@ Uma imagem horizontal (ideal 1600×900) com o assunto na metade de cima. No celu
 - Next.js 15 (App Router) + Tailwind 4 + Supabase. Testes com `npm test`; desenvolvimento com `npm run dev` (abre em <http://localhost:3000>).
 - Regras de negócio puras e testadas em `src/lib/`. Persistência em `src/lib/stores.ts`.
 - Comandos: `event:upsert`, `members:sync`, `pending`, `limpar-teste` (veja `package.json`).
-- Decisões de projeto: `docs/superpowers/specs/` e plano em `docs/superpowers/plans/`.
+- Banco: [`docs/banco-de-dados.md`](docs/banco-de-dados.md). Membros: [`docs/base-de-membros.md`](docs/base-de-membros.md).
+- Decisões de projeto: `docs/superpowers/specs/` e plano em `docs/superpowers/plans/` (o fluxo de identificação do documento original foi substituído por nome e sobrenome).
 - Instruções para o Claude neste repositório: [`CLAUDE.md`](CLAUDE.md) e `.claude/skills/`.

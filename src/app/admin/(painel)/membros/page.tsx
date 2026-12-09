@@ -1,6 +1,6 @@
 import { listMembers } from "@/lib/admin-data";
 import { Avatar, fmtDate, GroupPills } from "@/components/admin-ui";
-import { renameMember } from "../../actions";
+import { addMember, renameMember } from "../../actions";
 
 export default async function MembersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
@@ -17,6 +17,16 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         {active.length} ativos · {all.length - active.length} inativos
         {lastSync && <> · última sincronização {fmtDate(lastSync)}</>} · atualize pelo Claude com <code>/sincronizar-membros</code>
       </p>
+
+      <details className="mt-5 rounded-2xl border border-hm-line bg-hm-card p-4">
+        <summary className="cursor-pointer text-sm font-medium text-hm-navy">+ Adicionar membro</summary>
+        <form action={addMember} className="mt-3 grid gap-2 sm:grid-cols-[2fr_1.2fr_1fr_auto]">
+          <input name="name" required placeholder="Nome e sobrenome" aria-label="Nome e sobrenome" className="rounded-xl border border-hm-line bg-white px-3 py-2 text-sm" />
+          <input name="phone" placeholder="Celular (opcional)" aria-label="Celular (opcional)" className="rounded-xl border border-hm-line bg-white px-3 py-2 text-sm" />
+          <input name="group" placeholder="Grupo (opcional)" aria-label="Grupo (opcional)" className="rounded-xl border border-hm-line bg-white px-3 py-2 text-sm" />
+          <button className="rounded-full bg-hm-navy px-5 py-2 text-sm font-semibold text-white">Adicionar</button>
+        </form>
+      </details>
 
       <form className="mt-5">
         <input name="q" defaultValue={q} placeholder="Buscar por nome ou grupo" aria-label="Buscar membro" className="w-full rounded-full border border-hm-line bg-white px-5 py-2.5 text-sm focus:border-hm-navy focus:outline-none sm:max-w-sm" />
@@ -48,7 +58,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                   </form>
                   {m.status !== "active" && <span className="px-2 text-xs text-hm-muted">inativo</span>}
                 </td>
-                <td className="px-4 py-2 tabular-nums text-hm-muted">{m.phone}</td>
+                <td className="px-4 py-2 tabular-nums text-hm-muted">{m.phone ?? "—"}</td>
                 <td className="px-4 py-2"><GroupPills groups={m.groups} /></td>
               </tr>
             ))}

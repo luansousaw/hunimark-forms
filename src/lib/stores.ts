@@ -1,16 +1,13 @@
 import "server-only";
 import { supabaseAdmin } from "./supabase/server";
-import type { IdentifyStore } from "./identify";
+import type { AttemptStore } from "./rate-limit";
 import type { RespondStore, StoredEvent } from "./respond";
+import { demo, demoUpsertResponse, isDemo } from "./demo";
 
-export function identifyStore(): IdentifyStore {
+export function attemptStore(): AttemptStore {
+  if (isDemo()) return { countAttempts: async () => 0, recordAttempt: async () => {} };
   const db = supabaseAdmin();
   return {
-    async getMember(id) {
-      const { data, error } = await db.from("hm_members").select("id, phone, status").eq("id", id).maybeSingle();
-      if (error && error.code !== "22P02") throw error; // 22P02 = uuid inválido → não encontrado
-      return data;
-    },
     async countAttempts(key, since) {
       const { count, error } = await db
         .from("hm_identify_attempts")
@@ -27,16 +24,21 @@ export function identifyStore(): IdentifyStore {
   };
 }
 
-export async function getEventBySlug(slug: string) {
+export type EventRow = StoredEvent & { title: string; description: string; starts_at: string; location: string; cover_url: string | null; subtitle: string; price_label: string };
+
+export async function getEventBySlug(slug: string): Promise<EventRow | null> {
+  if (isDemo()) return (demo().events.find((e) => e.slug === slug) ?? null) as EventRow | null;
   const { data, error } = await supabaseAdmin().from("hm_events").select("*").eq("slug", slug).maybeSingle();
   if (error) throw error;
-  return data as (StoredEvent & { title: string; description: string; starts_at: string; location: string; cover_url: string | null; subtitle: string; price_label: string }) | null;
+  return data as EventRow | null;
 }
 
 export async function getMemberByToken(token: string) {
+  if (!/^[a-f0-9]{24}$/.test(token)) return null;
+  if (isDemo()) { const m = demo().members.find((x) => x.personal_token === token && x.status === "active"); return m ? { id: m.id, name: m.name } : null; }
   const { data, error } = await supabaseAdmin()
     .from("hm_members")
-    .select("id")
+    .select("id, name")
     .eq("personal_token", token)
     .eq("status", "active")
     .maybeSingle();
@@ -45,13 +47,19 @@ export async function getMemberByToken(token: string) {
 }
 
 export function respondStore(): RespondStore {
+  if (isDemo())
+    return {
+      getEvent: getEventBySlug,
+      listActiveMembers: async () => demo().members.filter((m) => m.status === "active").map(({ id, name }) => ({ id, name })),
+      upsertResponse: async (r) => demoUpsertResponse(r),
+    };
   const db = supabaseAdmin();
   return {
     getEvent: getEventBySlug,
-    async findActiveMemberIdByPhone(phone) {
-      const { data, error } = await db.from("hm_members").select("id").eq("phone", phone).eq("status", "active").maybeSingle();
+    async listActiveMembers() {
+      const { data, error } = await db.from("hm_members").select("id, name").eq("status", "active");
       if (error) throw error;
-      return data?.id ?? null;
+      return data;
     },
     async upsertResponse(r) {
       const row = { ...r, updated_at: new Date().toISOString() };
@@ -60,13 +68,13 @@ export function respondStore(): RespondStore {
         if (error) throw error;
         return;
       }
-      // convidado: índice único parcial não serve para upsert via API, então busca e atualiza
+      // sem vínculo: índice único parcial não serve para upsert via API, então busca e atualiza
       const { data: prev, error: e1 } = await db
         .from("hm_responses")
         .select("id")
         .eq("event_id", r.event_id)
         .is("member_id", null)
-        .eq("guest_phone", r.guest_phone!)
+        .eq("guest_name_key", r.guest_name_key!)
         .maybeSingle();
       if (e1) throw e1;
       const { error } = prev
@@ -78,12 +86,14 @@ export function respondStore(): RespondStore {
 }
 
 export async function getActiveMember(id: string) {
+  if (isDemo()) { const m = demo().members.find((x) => x.id === id && x.status === "active"); return m ? { id: m.id, name: m.name, groups: m.groups } : null; }
   const { data, error } = await supabaseAdmin().from("hm_members").select("id, name, groups").eq("id", id).eq("status", "active").maybeSingle();
   if (error && error.code !== "22P02") throw error;
   return data as { id: string; name: string; groups: string[] } | null;
 }
 
 export async function getMemberResponse(eventId: string, memberId: string) {
+  if (isDemo()) { const r = demo().responses.find((x) => x.event_id === eventId && x.member_id === memberId); return r ? { answers: r.answers, total_cents: r.total_cents } : null; }
   const { data, error } = await supabaseAdmin()
     .from("hm_responses")
     .select("answers, total_cents")

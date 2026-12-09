@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { getActiveMember, getEventBySlug, getMemberResponse } from "@/lib/stores";
-import { currentMemberId } from "@/lib/member-session";
+import { notFound } from "next/navigation";
+import { getEventBySlug, getMemberByToken, getMemberResponse } from "@/lib/stores";
 import { isAcceptingResponses } from "@/lib/respond";
 import { EventForm } from "./form";
 import { BrandHeader } from "@/components/brand-header";
@@ -26,13 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { t } = await searchParams;
-  if (t) redirect(`/api/token?slug=${encodeURIComponent(slug)}&t=${encodeURIComponent(t)}`);
-
   const event = await getEventBySlug(slug);
   if (!event || event.status === "draft") notFound();
 
-  const cookieId = await currentMemberId();
-  const member = cookieId ? await getActiveMember(cookieId) : null;
+  // link pessoal (?t=): já sabemos quem é, e mostramos a resposta anterior para editar
+  const member = t ? await getMemberByToken(t) : null;
   const existing = member ? await getMemberResponse(event.id, member.id) : null;
 
   const price = eventPrice(event.price_label, event.fields);
@@ -66,6 +63,7 @@ export default async function EventPage({ params, searchParams }: Props) {
               slug={event.slug}
               fields={event.fields}
               member={member ? { name: member.name } : null}
+              token={member ? t : undefined}
               existing={existing}
             />
           ) : (

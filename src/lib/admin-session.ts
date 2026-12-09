@@ -1,9 +1,11 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { isDemo } from "./demo";
 import { ADMIN_COOKIE, ADMIN_SESSION_DAYS, signAdminSession, verifyAdminSession } from "./admin-auth";
 
 export async function isAdmin(): Promise<boolean> {
+  if (isDemo()) return true; // demonstração: sem senha, dados de exemplo
   return verifyAdminSession((await cookies()).get(ADMIN_COOKIE)?.value);
 }
 

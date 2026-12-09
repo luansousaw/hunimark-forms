@@ -6,9 +6,11 @@ import { brl } from "@/lib/format";
 import { CopyButton } from "@/components/copy-button";
 import { WhatsAppIcon } from "@/components/icons";
 import { Avatar, fmtDate, GroupPills, pct, PillTabs, ProgressBar, StatCard, StatusBadge } from "@/components/admin-ui";
-import { setEventStatus, setPaid } from "../../../actions";
+import { linkResponse, setEventStatus, setPaid } from "../../../actions";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string; grupo?: string }> };
+
+const nameDiffers = (a: string, b: string) => a.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() !== b.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 export default async function EventAdminPage({ params, searchParams }: Props) {
   const { slug } = await params;
@@ -32,7 +34,7 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
 
   const groups = [...new Set(members.flatMap((m) => m.groups))].sort();
   const pending = grupo ? stats.pending.filter((m) => m.groups.includes(grupo)) : stats.pending;
-  const contacts = tab === "faltam" ? await memberContacts(pending.map((m) => m.id)) : new Map<string, { token: string; phone: string }>();
+  const contacts = tab === "faltam" ? await memberContacts(pending.map((m) => m.id)) : new Map<string, { token: string; phone: string | null }>();
   const memberRows = responses.filter((r) => r.member_id);
   const guestRows = responses.filter((r) => !r.member_id);
   const href = (t: string, g = grupo) => `?tab=${t}${g ? `&grupo=${encodeURIComponent(g)}` : ""}`;
@@ -100,7 +102,7 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
           tabs={[
             { key: "faltam", label: "Faltam", count: stats.pending.length, href: href("faltam") },
             { key: "respostas", label: "Membros", count: memberRows.length, href: href("respostas") },
-            { key: "convidados", label: "Convidados", count: guestRows.length, href: href("convidados") },
+            { key: "convidados", label: "Sem vínculo", count: guestRows.length, href: href("convidados") },
           ]}
         />
       </div>
@@ -123,10 +125,10 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
                 <span className="flex min-w-0 items-center gap-3"><Avatar name={m.name} /><span className="truncate">{m.name}</span></span>
                 <span className="flex shrink-0 items-center gap-3">
                   <span className="hidden sm:block"><GroupPills groups={m.groups} /></span>
-                  {contacts.get(m.id) && (
+                  {contacts.get(m.id)?.phone && (
                     <a
                       href={whatsappLink(
-                        contacts.get(m.id)!.phone,
+                        contacts.get(m.id)!.phone!,
                         reminderMessage({ name: m.name, title: event.title, startsAt: event.starts_at, location: event.location, link: `${link}?t=${contacts.get(m.id)!.token}` }),
                       )}
                       target="_blank"
@@ -163,9 +165,31 @@ export default async function EventAdminPage({ params, searchParams }: Props) {
                       <Avatar name={r.member?.name ?? r.guest_name ?? "?"} />
                       <span>
                         {r.member?.name ?? r.guest_name}
-                        <span className="block text-xs text-hm-muted">{r.member ? r.member.groups.join(" · ") : `Convidado · ${r.guest_phone}`}</span>
+                        <span className="block text-xs text-hm-muted">
+                          {r.member ? (
+                            <>
+                              {r.member.groups.join(" · ")}
+                              {r.typed_name && nameDiffers(r.typed_name, r.member.name) && <> · digitou “{r.typed_name}”</>}
+                            </>
+                          ) : (
+                            "Sem correspondência na lista de membros"
+                          )}
+                        </span>
                       </span>
                     </span>
+                    {!r.member_id && (
+                      <form action={linkResponse} className="mt-2 flex items-center gap-2">
+                        <input type="hidden" name="response" value={r.id} />
+                        <input type="hidden" name="slug" value={event.slug} />
+                        <select name="member" required aria-label={`Vincular ${r.guest_name} a um membro`} className="max-w-48 rounded-lg border border-hm-line bg-white px-2 py-1 text-xs">
+                          <option value="">Vincular a um membro…</option>
+                          {members.map((m) => (
+                            <option key={m.id} value={m.id}>{m.name}</option>
+                          ))}
+                        </select>
+                        <button className="rounded-full border border-hm-navy px-3 py-1 text-xs font-medium text-hm-navy hover:bg-hm-navy/10">Vincular</button>
+                      </form>
+                    )}
                   </td>
                   <td className="px-4 py-3">{describe(r.answers)}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{brl(r.total_cents)}</td>

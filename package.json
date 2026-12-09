@@ -11,7 +11,8 @@
     "members:sync": "tsx --env-file=.env.local scripts/members-sync.ts",
     "event:upsert": "tsx --env-file=.env.local scripts/event-upsert.ts",
     "pending": "tsx --env-file=.env.local scripts/pending.ts",
-    "limpar-teste": "tsx --env-file=.env.local scripts/clean-test-data.ts"
+    "limpar-teste": "tsx --env-file=.env.local scripts/clean-test-data.ts",
+    "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
